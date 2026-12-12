@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.4.0
+
+- openkal 0.27: `kal_close`, `kal_stream_of` and `kal_props` (`src/general.cpp`) dispatch on a
+  handle's kind and an interface's position; a pipe is `kal_process_pipe`, its ends released as
+  owned streams. What the implementation provided behaves as before under the new names.
+- A file with no name (`KAL_OPEN_ANONYMOUS`, clause 7.23): a file made under `/tmp` and unlinked
+  at once; these systems have no anonymous memory object a handle can carry.
+- The terminal's foreground and a start without a controlling terminal, which this
+  implementation does not claim, are refused with `kal_err_not_supported`.
+- The repository is github.com/openkal-org/openkal-svr4; the specification, the C library and the
+  C++ run-time are cloned from openkal-org.
+
 ## 0.3.0
 
 - `openkal.process` and `openkal.space` are claimed (`src/process.cpp`, built from now). A
