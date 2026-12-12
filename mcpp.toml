@@ -1,11 +1,11 @@
 [package]
 namespace   = "mcpplibs"
 name        = "openkal-svr4"
-version     = "0.3.0"
+version     = "0.4.0"
 description = "An implementation of openkal for UNIX System V Release 4 and its descendants on i386, written on the kernel's own system-call interface."
 license     = "Apache-2.0"
 authors     = ["mcpplibs"]
-repo        = "https://github.com/mcpplibs/openkal-svr4"
+repo        = "https://github.com/openkal-org/openkal-svr4"
 
 provides    = ["mcpp:kernel-abi=openkal"]
 
@@ -35,8 +35,8 @@ provides-interfaces = [
 ]
 
 [dependencies]
-# Every patch release of the specification's minor version (openkal clause 8).
-openkal = "^0.26.0"
+# openkal 0.27, the converged surface (clause 8: every patch release of the minor version).
+openkal = { git = "https://github.com/openkal-org/openkal.git", branch = "eco/converge" }   # "^0.27.0" once released
 
 [build]
 sources = ["src/*.cpp", "src/*.S"]

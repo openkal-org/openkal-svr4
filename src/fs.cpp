@@ -1,6 +1,7 @@
 // openkal.fs on the calls the systems share: `open', `stat', `lstat', `fstat',
 // `getdents', `mkdir', `rmdir', `unlink', `rename', `utime', `chmod', `fcntl'.
 #include "common.h"
+#include "general.h"
 
 namespace {
 using oks::word;
@@ -290,12 +291,40 @@ int kal_fs_open_dir(kal_dir base, const char* name, kal_uintptr len, kal_dir* ou
     }
     return kal_err_no_memory;
 }
-void kal_fs_close_dir(kal_dir d) {
+void oks_fs_close_dir(kal_dir d) {
     const int i = slot_of(d);
     if (i >= 2) g_used[i] = false;
 }
 
 int kal_fs_open(kal_dir base, const char* name, kal_uintptr len, kal_uintptr f, kal_file* out) {
+    // A file with no name (openkal 0.27, clause 7.23): a file made under /tmp and unlinked at once,
+    // so that only a handle reaches it and it ends with the last; `base' and `name' are not
+    // consulted. These systems have no anonymous memory object a handle can carry.
+    if (f & KAL_OPEN_ANONYMOUS) {
+        if (!out || len != 0) return kal_err_invalid;
+        static unsigned serial = 0;
+        const auto self = oks::call(oks::nr::getpid);
+        for (int attempt = 0; attempt < 16; ++attempt) {
+            char t[64] = "/tmp/openkal-";
+            int at = 13;
+            auto put = [&](unsigned long v) {
+                char d[24]; int k = 0;
+                do { d[k++] = static_cast<char>('0' + v % 10); v /= 10; } while (v && k < 24);
+                while (k && at < 62) t[at++] = d[--k];
+            };
+            put(static_cast<unsigned long>(self.value));
+            t[at++] = '-';
+            put(serial++);
+            t[at] = 0;
+            const auto r = oks::call(oks::nr::open, oks::arg(t), oks::O_RDWR | oks::O_CREAT | oks::O_EXCL, 0600);
+            if (r.failed()) { if (oks::translate(r.error) == kal_err_exists) continue; return oks::translate(r.error); }
+            oks::call(oks::nr::unlink, oks::arg(t));
+            oks::close_on_exec(static_cast<int>(r.value));
+            *out = kal_file{ oks::pack(static_cast<int>(r.value)) };
+            return kal_ok;
+        }
+        return kal_err_exists;
+    }
     char p[oks::kPath];
     if (!out || !oks::join(base, name, len, p)) return kal_err_invalid;
     if (!(f & (KAL_OPEN_READ | KAL_OPEN_WRITE))) return kal_err_invalid;
@@ -316,12 +345,12 @@ int kal_fs_open(kal_dir base, const char* name, kal_uintptr len, kal_uintptr f, 
     *out = kal_file{ oks::pack(static_cast<int>(r.value)) };
     return kal_ok;
 }
-void kal_fs_close_file(kal_file f) {
+void oks_fs_close_file(kal_file f) {
     if (!f.h) return;
     forget(oks::unpack(f.h));
     oks::call(oks::nr::close, oks::unpack(f.h));
 }
-kal_stream kal_fs_stream(kal_file f) { return kal_stream{ f.h }; }
+kal_stream oks_fs_stream(kal_file f) { return kal_stream{ f.h }; }
 
 int kal_fs_seek(kal_file f, kal_i64 offset, int whence, kal_u64* result) {
     const int fd = oks::unpack(f.h);

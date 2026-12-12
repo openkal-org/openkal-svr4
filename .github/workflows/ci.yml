@@ -26,9 +26,9 @@ on:
   workflow_dispatch:
 
 env:
-  XLINGS_VERSION: v2026.10.26.1
+  XLINGS_VERSION: v2026.12.5.3
   XLINGS_NON_INTERACTIVE: '1'
-  MCPP_VERSION: 2026.11.18.1
+  MCPP_VERSION: 2026.12.13.1
   IBCS_US_VERSION: 4.3-2
   IBCS_US_SHA256: 23d3ea7ed809a207d17e1c465e74c8f09c08b74a6b029beb0c0ea38ead72aab3
 
@@ -60,9 +60,9 @@ jobs:
         run: |
           branch="${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}"
           for repo in openkal openkal-musl openkal-llvm-runtime; do
-            if git ls-remote --exit-code --heads "https://github.com/mcpplibs/$repo.git" "$branch" >/dev/null 2>&1; then ref="$branch"; else ref=main; fi
+            if git ls-remote --exit-code --heads "https://github.com/openkal-org/$repo.git" "$branch" >/dev/null 2>&1; then ref="$branch"; else ref=main; fi
             echo "$repo at $ref"
-            git clone --quiet --depth 1 --branch "$ref" "https://github.com/mcpplibs/$repo.git" ".$repo"
+            git clone --quiet --depth 1 --branch "$ref" "https://github.com/openkal-org/$repo.git" ".$repo"
           done
           mv .openkal .spec
           bash tools/row.sh "$RUNNER_TEMP/row" .openkal-musl .openkal-llvm-runtime "$IBCS_US"
@@ -125,9 +125,9 @@ jobs:
         run: |
           branch="${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}"
           for repo in openkal openkal-musl openkal-llvm-runtime; do
-            if git ls-remote --exit-code --heads "https://github.com/mcpplibs/$repo.git" "$branch" >/dev/null 2>&1; then ref="$branch"; else ref=main; fi
+            if git ls-remote --exit-code --heads "https://github.com/openkal-org/$repo.git" "$branch" >/dev/null 2>&1; then ref="$branch"; else ref=main; fi
             echo "$repo at $ref"
-            git clone --quiet --depth 1 --branch "$ref" "https://github.com/mcpplibs/$repo.git" ".$repo"
+            git clone --quiet --depth 1 --branch "$ref" "https://github.com/openkal-org/$repo.git" ".$repo"
           done
           mv .openkal .spec
           bash tools/row.sh "$RUNNER_TEMP/row" .openkal-musl .openkal-llvm-runtime
