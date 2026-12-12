@@ -1,10 +1,10 @@
 # openkal-svr4
 
-An implementation of [openkal](https://github.com/mcpplibs/openkal) for UNIX System V
+An implementation of [openkal](https://github.com/openkal-org/openkal) for UNIX System V
 Release 4 and its descendants on i386, written on the kernel's own system-call interface.
 
 A program built over it links no file of the system: neither its C library nor its
-headers. The C library is [openkal-musl](https://github.com/mcpplibs/openkal-musl), and
+headers. The C library is [openkal-musl](https://github.com/openkal-org/openkal-musl), and
 the program is one static ELF32 executable. The rows are a platform's
 (`i686-svr4-musl`, openkal-platform), which states this package as the `kernel-abi` layer:
 
