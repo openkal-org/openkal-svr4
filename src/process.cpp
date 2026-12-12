@@ -124,7 +124,10 @@ int kal_process_spawn(const kal_spawn* how, const char* path, kal_uintptr path_l
                       const kal_spawn_streams* streams, kal_process* out) {
     if (!how || !path || !out || path_len == 0) return kal_err_invalid;
     if (how->grant_count) return kal_err_not_supported;
-    if (how->flags & (KAL_SPAWN_BOUND_LIFETIME | KAL_SPAWN_ONE_STRING | KAL_SPAWN_CONFINE)) return kal_err_not_supported;
+    // A unit in a terminal's foreground and a start without a controlling terminal (clauses 7.20,
+    // 7.21) are not given here, and the properties say so: asked for, they are refused.
+    if (how->flags & (KAL_SPAWN_BOUND_LIFETIME | KAL_SPAWN_ONE_STRING | KAL_SPAWN_CONFINE
+                      | KAL_SPAWN_FOREGROUND | KAL_SPAWN_NO_TERMINAL)) return kal_err_not_supported;
     const kal_uintptr nulls[3] = { KAL_SPAWN_NULL_IN, KAL_SPAWN_NULL_OUT, KAL_SPAWN_NULL_ERR };
     if (streams) {
         const kal_uintptr placed[3] = { streams->in.h, streams->out.h, streams->err.h };
