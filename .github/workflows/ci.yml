@@ -60,9 +60,9 @@ jobs:
         run: |
           branch="${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}"
           for repo in openkal openkal-musl openkal-llvm-runtime; do
-            if git ls-remote --exit-code --heads "https://github.com/mcpplibs/$repo.git" "$branch" >/dev/null 2>&1; then ref="$branch"; else ref=main; fi
+            if git ls-remote --exit-code --heads "https://github.com/openkal-org/$repo.git" "$branch" >/dev/null 2>&1; then ref="$branch"; else ref=main; fi
             echo "$repo at $ref"
-            git clone --quiet --depth 1 --branch "$ref" "https://github.com/mcpplibs/$repo.git" ".$repo"
+            git clone --quiet --depth 1 --branch "$ref" "https://github.com/openkal-org/$repo.git" ".$repo"
           done
           mv .openkal .spec
           bash tools/row.sh "$RUNNER_TEMP/row" .openkal-musl .openkal-llvm-runtime "$IBCS_US"
@@ -125,9 +125,9 @@ jobs:
         run: |
           branch="${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}"
           for repo in openkal openkal-musl openkal-llvm-runtime; do
-            if git ls-remote --exit-code --heads "https://github.com/mcpplibs/$repo.git" "$branch" >/dev/null 2>&1; then ref="$branch"; else ref=main; fi
+            if git ls-remote --exit-code --heads "https://github.com/openkal-org/$repo.git" "$branch" >/dev/null 2>&1; then ref="$branch"; else ref=main; fi
             echo "$repo at $ref"
-            git clone --quiet --depth 1 --branch "$ref" "https://github.com/mcpplibs/$repo.git" ".$repo"
+            git clone --quiet --depth 1 --branch "$ref" "https://github.com/openkal-org/$repo.git" ".$repo"
           done
           mv .openkal .spec
           bash tools/row.sh "$RUNNER_TEMP/row" .openkal-musl .openkal-llvm-runtime
